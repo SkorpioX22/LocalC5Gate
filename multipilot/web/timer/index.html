@@ -8,13 +8,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111317">
-<title>Free FPV browser lap timer for 1-4 pilots | FPVGate C5MK</title>
-<meta name="description" content="A free FPV drone lap timer that runs in Chrome: plug an ESP32-C5 receiver into a phone or computer and time 1-4 pilots with voice lap calls and CSV results.">
+<title>Free FPV browser lap timer for 1-8 pilots | FPVGate C5MK</title>
+<meta name="description" content="A free FPV drone lap timer that runs in Chrome: plug an ESP32-C5 receiver into a phone or computer and time 1-8 pilots with voice lap calls and CSV results.">
 <link rel="canonical" href="https://c5mk.fpvgate.xyz/timer/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FPVGate C5MK">
-<meta property="og:title" content="Free FPV browser lap timer for 1-4 pilots | FPVGate C5MK">
-<meta property="og:description" content="A free FPV drone lap timer that runs in Chrome: plug an ESP32-C5 receiver into a phone or computer and time 1-4 pilots with voice lap calls and CSV results.">
+<meta property="og:title" content="Free FPV browser lap timer for 1-8 pilots | FPVGate C5MK">
+<meta property="og:description" content="A free FPV drone lap timer that runs in Chrome: plug an ESP32-C5 receiver into a phone or computer and time 1-8 pilots with voice lap calls and CSV results.">
 <meta property="og:url" content="https://c5mk.fpvgate.xyz/timer/">
 <meta property="og:image" content="https://c5mk.fpvgate.xyz/assets/social-preview.png">
 <meta property="og:image:width" content="1280">
@@ -139,7 +139,7 @@
   .lane .ch { color: var(--muted); font-size: 14px; }
   .lane .lapno { margin-left: auto; font-weight: 800; font-size: 18px; }
   .lane .clock { font: 800 64px/1.05 var(--mono); font-variant-numeric: tabular-nums; margin: 6px 0; letter-spacing: -.02em; }
-  .lanes.n2 .clock { font-size: 52px; } .lanes.n3 .clock, .lanes.n4 .clock { font-size: 40px; }
+  .lanes.n2 .clock { font-size: 52px; } .lanes.n3 .clock, .lanes.n4 .clock, .lanes.n5 .clock, .lanes.n6 .clock, .lanes.n7 .clock, .lanes.n8 .clock { font-size: 40px; }
   .lane .stats { display: flex; gap: 18px; color: var(--soft); font-size: 15px; }
   .lane .stats b { font-family: var(--mono); color: var(--text); }
   .lane .best b { color: var(--ok); }
@@ -196,12 +196,12 @@
     .signal-plot { height: 260px; }
     .runbar { font-size: 20px; padding: 4px 0; }
     .lanes { gap: 20px; }
-    .lanes.n2, .lanes.n3, .lanes.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lanes.n2, .lanes.n3, .lanes.n4, .lanes.n5, .lanes.n6, .lanes.n7, .lanes.n8 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .lane { padding: 24px; min-height: 230px; }
     .lane .top { flex-wrap: wrap; }
     .lane .name { font-size: 22px; }
     .lane .lapno { font-size: 16px; }
-    .lane .clock, .lanes.n2 .clock, .lanes.n3 .clock, .lanes.n4 .clock { font-size: clamp(64px, 6.5vw, 88px); margin: 16px 0; }
+    .lane .clock, .lanes.n2 .clock, .lanes.n3 .clock, .lanes.n4 .clock, .lanes.n5 .clock, .lanes.n6 .clock, .lanes.n7 .clock, .lanes.n8 .clock { font-size: clamp(64px, 6.5vw, 88px); margin: 16px 0; }
     .lanes.n1 .clock { font-size: 112px; }
     .lane .stats { font-size: 17px; }
     #btnStop { max-width: 260px; justify-self: end; }
@@ -218,7 +218,7 @@
  "@type": "WebApplication",
  "name": "C5MK FPV lap timer",
  "url": "https://c5mk.fpvgate.xyz/timer/",
- "description": "A free FPV lap timer for 1-4 pilots that runs in Chrome with an ESP32-C5 receiver: spoken lap times, sensitivity presets, RSSI graphs and CSV results.",
+ "description": "A free FPV lap timer for 1-8 pilots that runs in Chrome with an ESP32-C5 receiver: spoken lap times, sensitivity presets, RSSI graphs and CSV results.",
  "applicationCategory": "SportsApplication",
  "operatingSystem": "Chrome or Edge on a computer, Chrome on Android",
  "browserRequirements": "Web Serial or WebUSB",
@@ -252,7 +252,7 @@
    "name": "How many pilots can it time?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "The browser timer handles 1–4 pilots. One C5MK receiver can measure up to eight, which you can use through RotorHazard or an FPVGate timer."
+    "text": "The browser timer handles 1-8 pilots, matching the eight channels one C5MK receiver can measure."
    }
   },
   {
@@ -315,7 +315,7 @@
         <div>
           <h3>Features</h3>
           <ul>
-            <li>Practice and race modes for 1–4 pilots, each on their own video channel</li>
+            <li>Practice and race modes for 1-8 pilots, each on their own video channel</li>
             <li>Raceband, Fatshark, Boscam A, B and E, and Lowband channels from 5180 to 5917&nbsp;MHz</li>
             <li>Spoken lap times, with last and best lap for every pilot</li>
             <li>Automatic noise-floor tracking and Low, Medium and High sensitivity presets</li>
@@ -340,7 +340,7 @@
       </details>
       <details>
         <summary>How many pilots can it time?</summary>
-        <p>The browser timer handles 1–4 pilots. One C5MK receiver can measure up to eight, which you can use through RotorHazard or an FPVGate timer.</p>
+        <p>The browser timer handles 1-8 pilots, matching the eight channels one C5MK receiver can measure.</p>
       </details>
       <details>
         <summary>Does it work on an iPhone or iPad?</summary>
@@ -452,10 +452,10 @@ import { bandChannels, fill8, sweep, strongest } from "../vtxscan.js";
 import { RssiGraph } from "../rssi-graph.js";
 
 const $ = id => document.getElementById(id);
-const COLORS = ["#3987e5", "#d95926", "#199e70", "#c98500"];
-const MAX_PILOTS = 4;
+const COLORS = ["#3987e5", "#d95926", "#199e70", "#c98500", "#9b6dd6", "#1f9fb5", "#d15c9a", "#8a9a3b"];
+const MAX_PILOTS = 8;
 const STORE_KEY = "c5mk.timer";
-const DEFAULT_CHANNELS = [5658, 5732, 5843, 5917];   // R1 R3 R6 R8: the usual well-spaced set
+const DEFAULT_CHANNELS = [5658, 5732, 5843, 5917, 5695, 5769, 5806, 5880];   // R1 R3 R6 R8 first, then the remaining Raceband channels
 
 // ---- settings, remembered on this device ---------------------------------------
 const cfg = Object.assign({

@@ -85,7 +85,7 @@ const dashboardFixture = ({ pre, live }) => `${simSource}
   if(document.querySelectorAll('#wf').length!==1 || document.querySelectorAll('.sp-waterfall').length) throw new Error('Duplicate waterfall');
 ${finish}`;
 
-// Lap timer: 1-4 pilots on R1, R3, R6 and R8 at 1 kHz.
+// Lap timer: 1-8 pilots on R1 to R8 at 1 kHz.
 //   screen setup/tuning: `pre` seconds of readings on the setup screen;
 //   run: start a practice session at `pre`, then readings until `until`;
 //   results: as run, then stop. With `live`, readings continue in real time.

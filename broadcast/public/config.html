@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<!-- FPVGate C5MK broadcast companion: operator configuration.
+     Local controls and receiver commands are visually separated. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FPVGate C5MK Broadcast Config</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/config.css">
+</head>
+<body class="config-body">
+<header class="topbar">
+  <div class="brand">
+    <img class="brand-logo" src="/assets/logo-white.svg" alt="">
+    <span class="brand-name">FPVGate <span>C5MK</span></span>
+    <span class="brand-sep" aria-hidden="true"></span>
+    <span class="brand-page">Race broadcast companion</span>
+  </div>
+  <div class="top-actions">
+    <span id="topReceiver" class="chip"><i class="dot" aria-hidden="true"></i><span id="topReceiverText">Connecting...</span></span>
+    <a id="openOverlayLink" class="btn small" href="/overlay" target="_blank" rel="noopener">Open overlay</a>
+  </div>
+</header>
+
+<div id="simBanner" class="banner sim" hidden>Simulator mode: the readings shown here are generated test data, not from receiver hardware.</div>
+<div id="offlineBanner" class="banner error" hidden>Companion connection lost. Retrying...</div>
+
+<main class="layout">
+  <div class="col main-col">
+
+    <section class="section" id="receiverSection" aria-labelledby="receiverHeading">
+      <div class="section-head">
+        <div>
+          <h2 id="receiverHeading">Receiver connection</h2>
+          <p class="hint">One program owns the USB serial port. Close the browser timer, RotorHazard or any serial terminal before connecting here.</p>
+        </div>
+      </div>
+
+      <div class="receiver-controls">
+        <div class="field grow">
+          <label for="receiverPath">Serial port</label>
+          <div class="row">
+            <select id="receiverPath"></select>
+            <button id="btnRefreshPorts" class="btn" type="button">Refresh ports</button>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button id="btnConnect" class="btn primary" type="button">Connect</button>
+          <button id="btnDisconnect" class="btn" type="button">Disconnect</button>
+          <button id="btnReconnect" class="btn" type="button">Reconnect</button>
+        </div>
+      </div>
+
+      <div class="receiver-state">
+        <div class="status-line">
+          <span id="receiverDot" class="dot" aria-hidden="true"></span>
+          <strong id="receiverStatus">Disconnected</strong>
+          <span id="receiverSummary" class="mono muted"></span>
+        </div>
+        <div id="receiverError" class="notice err" role="alert" hidden></div>
+      </div>
+
+      <div class="check-row">
+        <label class="check"><input type="checkbox" id="autoConnect"><span>Connect on startup</span></label>
+        <label class="check"><input type="checkbox" id="autoReconnect"><span>Reconnect automatically after a cable or power loss</span></label>
+      </div>
+      <p class="hint">Connect, Disconnect and Reconnect act on the receiver. Auto-detect looks for an Espressif USB port and holds DTR and RTS low so opening the port does not reset the board.</p>
+
+      <dl class="facts" id="receiverFacts">
+        <div><dt>Mode</dt><dd id="factMode">-</dd></div>
+        <div><dt>Port</dt><dd id="factPort">-</dd></div>
+        <div><dt>Firmware</dt><dd id="factFirmware">-</dd></div>
+        <div><dt>Connected since</dt><dd id="factSince">-</dd></div>
+        <div><dt>Last data</dt><dd id="factLastData">-</dd></div>
+        <div><dt>Frames</dt><dd id="factFrames">0</dd></div>
+        <div><dt>Records / text</dt><dd id="factRecords">0 / 0</dd></div>
+        <div><dt>CRC errors / lost</dt><dd id="factErrors">0 / 0</dd></div>
+        <div><dt>Bytes read</dt><dd id="factBytes">0</dd></div>
+        <div><dt>Last text</dt><dd id="factText" title="">-</dd></div>
+      </dl>
+    </section>
+
+    <section class="section" id="pilotsSection" aria-labelledby="pilotsHeading">
+      <div class="section-head">
+        <div>
+          <h2 id="pilotsHeading">Pilot slots</h2>
+          <p class="hint">Eight slots, matching the receiver's eight-pilot limit. Names and enabled switches stay on this computer. Frequencies are sent to the receiver as its scan plan whenever the receiver is connected.</p>
+        </div>
+      </div>
+      <div class="pilot-head" aria-hidden="true">
+        <span></span>
+        <span>On</span>
+        <span>Pilot name</span>
+        <span>Channel / frequency</span>
+        <span>Signal</span>
+      </div>
+      <div id="pilotRows" class="pilot-rows"></div>
+      <p id="pilotSummary" class="hint summary-line"></p>
+      <p class="hint">Signal is the received level for that channel; the floor is this computer's adaptive noise reference for it. A transmitter left sitting at the gate is absorbed into the floor after about eight seconds, so a lap needs the level to rise and then fall, the way a quad passes the antenna.</p>
+    </section>
+
+    <section class="section" id="raceSection" aria-labelledby="raceHeading">
+      <div class="section-head">
+        <div>
+          <h2 id="raceHeading">Race control</h2>
+          <p class="hint">Sessions, laps, history and stats are calculated on this computer from receiver readings. These controls never command the receiver. Practice starts each pilot's lap timer on their first pass; Race runs a 3-2-1-GO countdown and ends when every enabled pilot finishes the set laps.</p>
+        </div>
+      </div>
+
+      <div id="raceBanner" class="race-banner">
+        <span class="race-banner-label">Session</span>
+        <strong id="raceBannerText">Idle</strong>
+        <span id="raceBannerDetail" class="mono"></span>
+      </div>
+
+      <div class="form-grid race-form">
+        <div class="field">
+          <label for="raceMode">Mode</label>
+          <select id="raceMode">
+            <option value="practice">Practice</option>
+            <option value="race">Race (3-2-1-GO)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="raceLaps">Laps to win</label>
+          <input id="raceLaps" type="number" min="1" max="50" step="1" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="raceSensitivity">Gate sensitivity</label>
+          <select id="raceSensitivity">
+            <option value="low">Low - strong passes only</option>
+            <option value="medium">Medium - most setups</option>
+            <option value="high">High - weak signals</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="raceMinLap">Minimum lap (seconds)</label>
+          <input id="raceMinLap" type="number" min="1" max="30" step="0.5" inputmode="decimal">
+        </div>
+      </div>
+
+      <div class="btn-row wrap">
+        <button id="btnStart" class="btn primary" type="button">Start session</button>
+        <button id="btnStop" class="btn" type="button">End session</button>
+        <button id="btnResetSession" class="btn" type="button">Reset session</button>
+        <button id="btnClearHistory" class="btn" type="button">Clear lap history</button>
+        <button id="btnResetStats" class="btn danger" type="button">Reset stats</button>
+      </div>
+
+      <div class="subhead">
+        <h3>Live pilots</h3>
+        <label class="check small"><input type="checkbox" id="dashShowLapTimer"><span>Live lap stopwatch</span></label>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="liveTable" aria-label="Live pilot timing">
+          <thead>
+            <tr><th class="num">Pos</th><th>Pilot</th><th>Status</th><th class="num">Laps done</th><th class="num">Last</th><th class="num">Best</th><th class="num col-timer">Now / total</th></tr>
+          </thead>
+          <tbody id="raceLiveBody"></tbody>
+        </table>
+      </div>
+
+      <div class="subhead">
+        <h3>Recent laps</h3>
+        <span id="historyCount" class="muted small"></span>
+      </div>
+      <div class="table-wrap history-wrap">
+        <table class="data-table" aria-label="Recent laps">
+          <thead>
+            <tr><th class="num">Time</th><th class="num">Lap</th><th>Pilot</th><th class="num">Lap time</th><th>Note</th></tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+      <div id="statsLine" class="stats-line"></div>
+    </section>
+  </div>
+
+  <div class="col side-col">
+
+    <section class="section" id="overlaySection" aria-labelledby="overlayHeading">
+      <div class="section-head">
+        <div>
+          <h2 id="overlayHeading">OBS overlay</h2>
+          <p class="hint">A transparent local page. Add it in OBS as a Browser Source. Changes save and appear in the preview and overlay live.</p>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="overlayUrlInput">Overlay URL for OBS Browser Source</label>
+        <div class="row">
+          <input id="overlayUrlInput" class="mono" type="text" readonly value="">
+          <button id="btnCopyOverlay" class="btn" type="button">Copy URL</button>
+        </div>
+      </div>
+
+      <div class="preview-block">
+        <div class="subhead tight">
+          <h3>Live preview</h3>
+          <span class="muted small">Half of a 1920x1080 canvas, transparent as OBS shows it</span>
+        </div>
+        <div class="preview-frame">
+          <iframe id="overlayPreview" title="Overlay preview" src="/overlay"></iframe>
+        </div>
+      </div>
+
+      <div class="form-grid two">
+        <div class="field">
+          <label for="overlayTheme">Theme preset</label>
+          <select id="overlayTheme">
+            <option value="classic">Classic (7-segment timing tower)</option>
+            <option value="simple">Simple (two-column pilot cards)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="overlayAnchor">Screen position</label>
+          <select id="overlayAnchor">
+            <option value="top-left">Top left</option>
+            <option value="top-center">Top center</option>
+            <option value="top-right">Top right</option>
+            <option value="bottom-left">Bottom left</option>
+            <option value="bottom-center">Bottom center</option>
+            <option value="bottom-right">Bottom right</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="overlayScale">Scale <output id="overlayScaleOut" for="overlayScale">1.00x</output></label>
+        <input id="overlayScale" type="range" min="0.5" max="2.5" step="0.05">
+      </div>
+
+      <div class="field">
+        <label for="overlayEventTitle">Event title <span class="muted-inline">(blank shows "FPV GATE")</span></label>
+        <input id="overlayEventTitle" type="text" maxlength="40" placeholder="Saturday club race" autocomplete="off">
+      </div>
+
+      <fieldset class="toggle-set">
+        <legend>Overlay fields</legend>
+        <label class="check"><input type="checkbox" id="ovShowHeader"><span>Race header</span></label>
+        <label class="check"><input type="checkbox" id="ovShowPositions"><span>Position numbers</span></label>
+        <label class="check"><input type="checkbox" id="ovShowLap"><span>Laps completed</span></label>
+        <label class="check"><input type="checkbox" id="ovShowLapTimer"><span>Live lap stopwatch</span></label>
+        <label class="check"><input type="checkbox" id="ovShowLastLap"><span>Last lap time</span></label>
+        <label class="check"><input type="checkbox" id="ovShowBestLap"><span>Best lap time</span></label>
+        <label class="check"><input type="checkbox" id="ovShowStatus"><span>Pilot state</span></label>
+        <label class="check"><input type="checkbox" id="ovShowLeader"><span>Leader marking</span></label>
+        <label class="check"><input type="checkbox" id="ovShowPersonalBest"><span>Personal best marker</span></label>
+        <label class="check"><input type="checkbox" id="ovHighlightLeader"><span>Highlight leader row</span></label>
+        <label class="check"><input type="checkbox" id="ovHideInactive"><span>Hide inactive pilots</span></label>
+      </fieldset>
+    </section>
+
+    <section class="section" id="audioSection" aria-labelledby="audioHeading">
+      <div class="section-head">
+        <div>
+          <h2 id="audioHeading">Announcements</h2>
+          <p class="hint">Speech and beeps play through this PC's Windows audio, not through the OBS browser source. Both run in the background and never block lap timing.</p>
+        </div>
+      </div>
+
+      <div id="audioNotice" class="notice err" role="alert" hidden></div>
+
+      <div class="subhead tight">
+        <h3>Voice announcements</h3>
+        <span id="ttsModeHint" class="muted small"></span>
+      </div>
+      <div id="ttsStatus" class="notice" role="status" hidden></div>
+
+      <div class="form-grid two">
+        <div class="field">
+          <label for="ttsEngine">Voice engine</label>
+          <select id="ttsEngine">
+            <option value="windows">Windows built-in voice</option>
+            <option value="kokoro">Kokoro local natural voice</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ttsMode">Speak</label>
+          <select id="ttsMode">
+            <option value="off">Off</option>
+            <option value="every">Every lap</option>
+            <option value="pb">Personal best only</option>
+            <option value="both">Every lap, with PB callout</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ttsVoice">Voice</label>
+          <select id="ttsVoice"></select>
+        </div>
+      </div>
+      <div class="range-grid">
+        <div class="field">
+          <label for="ttsRate">Speaking rate <output id="ttsRateOut" for="ttsRate">1</output></label>
+          <input id="ttsRate" type="range" min="-10" max="10" step="1">
+        </div>
+        <div class="field">
+          <label for="ttsVolume">Volume <output id="ttsVolumeOut" for="ttsVolume">85%</output></label>
+          <input id="ttsVolume" type="range" min="0" max="100" step="5">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="btnTestSpeech" class="btn" type="button" data-audio-test>Test voice</button>
+      </div>
+
+      <div class="subhead">
+        <h3>Beeps</h3>
+        <span class="muted small">Generated tones</span>
+      </div>
+      <div id="beepStatus" class="notice" role="status" hidden></div>
+      <div class="check-row">
+        <label class="check"><input type="checkbox" id="beepsEnabled"><span>Enable beeps</span></label>
+      </div>
+      <div class="field">
+        <label for="beepsVolume">Beep volume <output id="beepsVolumeOut" for="beepsVolume">75%</output></label>
+        <input id="beepsVolume" type="range" min="0" max="100" step="5">
+      </div>
+      <div id="beepRows" class="beep-rows"></div>
+
+      <div class="btn-row">
+        <button id="btnRestartAudio" class="btn small" type="button">Restart audio workers</button>
+      </div>
+    </section>
+
+    <section class="section help-section" id="obsHelp" aria-labelledby="obsHeading">
+      <h2 id="obsHeading">OBS Browser Source setup</h2>
+      <ol class="steps">
+        <li>Keep this companion running. It serves the overlay, config page and WebSocket on this computer only.</li>
+        <li>In OBS, add a <strong>Browser</strong> source. Paste the Overlay URL above.</li>
+        <li>Set Width 1920 and Height 1080 (or your canvas size). Leave custom CSS empty: the page is already transparent.</li>
+        <li>Leave "Local file" off and "Shutdown source when not visible" off if you want it ready when switching scenes.</li>
+        <li>Enable "Refresh browser when scene becomes active" if you switch scenes often. The overlay otherwise reconnects by itself.</li>
+      </ol>
+      <p class="hint">OBS Studio and the companion share no network service beyond this local port. No internet connection is used by the overlay or config page.</p>
+    </section>
+  </div>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<dialog id="confirmDialog" class="dialog" aria-labelledby="confirmTitle">
+  <h3 id="confirmTitle">Confirm</h3>
+  <p id="confirmMessage"></p>
+  <div class="dialog-actions">
+    <button id="confirmCancel" class="btn" type="button">Cancel</button>
+    <button id="confirmOk" class="btn danger" type="button">Confirm</button>
+  </div>
+</dialog>
+
+<script type="module" src="/js/config.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+﻿{
+  "name": "fpvgate-c5mk-broadcast",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local companion, OBS overlay and configuration page for FPVGate C5MK race broadcast",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "sim": "node src/server.js --sim --open",
+    "test": "node --test test/protocol.test.mjs test/receiver.test.mjs test/engine.test.mjs test/config.test.mjs test/audio.test.mjs test/server.test.mjs test/ui.test.mjs",
+    "test:unit": "node --test test/protocol.test.mjs test/receiver.test.mjs test/engine.test.mjs test/audio.test.mjs test/config.test.mjs test/server.test.mjs",
+    "test:ui": "node --test test/ui.test.mjs"
+  },
+  "dependencies": {
+    "serialport": "^13.0.0",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.49.0"
+  }
+}

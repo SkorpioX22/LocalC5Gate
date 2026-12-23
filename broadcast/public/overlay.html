@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!-- FPVGate C5MK race broadcast overlay. Transparent page for OBS Browser Source.
+     All data comes from the local companion over /ws on this same origin. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FPVGate C5MK Overlay</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/overlay.css">
+</head>
+<body class="overlay-body">
+<div id="overlayRoot" class="overlay-root" data-anchor="top-left" data-layout="rows"
+     data-show-header="true" data-show-positions="true" data-show-lap="true"
+     data-show-last="true" data-show-best="true" data-show-status="true"
+     data-show-leader="true" data-show-pb="true" data-highlight-leader="true">
+  <div id="connecting" class="connecting" role="status">Connecting to the FPVGate companion...</div>
+  <section id="board" class="board" hidden aria-label="Race timing overlay">
+    <header id="boardHead" class="board-head">
+      <div class="head-main">
+        <span id="eventTitle" class="event-title">FPV GATE</span>
+        <span id="modeTag" class="mode-tag">PRACTICE</span>
+        <span id="raceState" class="race-state">Ready</span>
+      </div>
+      <div class="head-side">
+        <span id="feedState" class="feed offline"><i class="feed-dot" aria-hidden="true"></i><span id="feedText">OFFLINE</span></span>
+        <span id="raceClock" class="race-clock" hidden>00:00.0</span>
+      </div>
+    </header>
+    <div id="countdown" class="countdown" hidden>
+      <span id="countdownLabel" class="countdown-label">RACE STARTS IN</span>
+      <strong id="countdownValue">3</strong>
+    </div>
+    <div id="boardColumns" class="board-columns">
+      <span class="col-pos">Pos</span>
+      <span class="col-name">Pilot</span>
+      <span class="col-status">State</span>
+      <span class="col-lap num">Done</span>
+      <span class="col-timer num">Now</span>
+      <span class="col-last num">Last</span>
+      <span class="col-best num">Best</span>
+    </div>
+    <div id="pilotList" class="pilot-list" role="list"></div>
+    <div id="boardEmpty" class="board-empty" hidden>No pilots enabled. Set up pilot slots on the control panel.</div>
+  </section>
+</div>
+<script type="module" src="/js/overlay.js"></script>
+</body>
+</html>

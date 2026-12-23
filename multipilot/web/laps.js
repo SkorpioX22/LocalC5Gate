@@ -105,7 +105,7 @@ export class PassDetector {
   }
 }
 
-// Laps for one session of 1-4 pilots.
+// Laps for one session of 1-8 pilots.
 //   practice: a pilot's first pass starts their lap 1; laps until stopped.
 //   race: passes before GO don't count; the first after GO is the holeshot
 //   (lap 0, timed from GO); a pilot finishes on lap `laps`.

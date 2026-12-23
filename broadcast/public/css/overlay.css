@@ -1,0 +1,618 @@
+/* OBS overlay: transparent page with a black, monochrome timing panel.
+
+   Classic uses a timing tower with segment numerals. Simple uses pilot cards.
+   Both presets keep all race information in white and the panel black.
+
+   Do not set color-scheme here. Chromium paints the page canvas with the base
+   colour of the used scheme, so a dark scheme gives an opaque near-black
+   backdrop even when the root background is transparent, which would hide the
+   game feed behind an OBS Browser Source. Every colour below is explicit. */
+:root {
+  --ink: #f2f4f7;
+  --ink-2: #aab3c0;
+  --ink-3: #6f7885;
+  --accent: #6fb2f2;
+  --good: #6fd39f;
+  --warn: #efc16b;
+  --bad: #ff9b8c;
+  --panel: rgba(9, 11, 14, 0.92);
+  --hair: rgba(255, 255, 255, 0.08);
+  --hair-strong: rgba(255, 255, 255, 0.15);
+  --font-sans: "IBM Plex Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent !important;
+  overflow: hidden;
+}
+
+body.overlay-body {
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.overlay-root {
+  --scale: 1;
+  --gap: 0.65;
+  position: absolute;
+  inset: 28px;
+  display: flex;
+  pointer-events: none;
+}
+
+.overlay-root[data-anchor="top-left"] { justify-content: flex-start; align-items: flex-start; }
+.overlay-root[data-anchor="top-center"] { justify-content: center; align-items: flex-start; }
+.overlay-root[data-anchor="top-right"] { justify-content: flex-end; align-items: flex-start; }
+.overlay-root[data-anchor="bottom-left"] { justify-content: flex-start; align-items: flex-end; }
+.overlay-root[data-anchor="bottom-center"] { justify-content: center; align-items: flex-end; }
+.overlay-root[data-anchor="bottom-right"] { justify-content: flex-end; align-items: flex-end; }
+
+.connecting {
+  align-self: center;
+  margin: 0 auto;
+  padding: 0.7em 1em;
+  font-size: 15px;
+  color: var(--ink-2);
+  background: var(--panel);
+  border-radius: 3px;
+}
+
+/* ---- panel ---------------------------------------------------------------- */
+
+.board {
+  /* Column widths live in one place: rows and the column strip share them, and
+     a hidden column collapses to zero without disturbing the others. */
+  --w-pos: 1.9em;
+  --w-status: 4.6em;
+  --w-lap: 3em;
+  --w-timer: 4em;
+  --w-last: 4em;
+  --w-best: 4em;
+  --pad: 0.66em;
+
+  font-size: calc(16px * var(--scale));
+  width: max-content;
+  min-width: min(25em, calc(100vw - 56px));
+  max-width: calc(100vw - 56px);
+  background: var(--panel);
+  border: 1px solid var(--hair);
+  border-radius: 3px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.32);
+  overflow: hidden;
+}
+
+.board[hidden] { display: none !important; }
+.connecting[hidden] { display: none !important; }
+
+.board-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1em;
+  padding: 0.62em var(--pad) 0.5em;
+}
+
+.head-main {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7em;
+  min-width: 0;
+}
+
+.event-title {
+  font-weight: 600;
+  font-size: 0.9em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 18em;
+}
+
+.mode-tag {
+  font-family: var(--font-mono);
+  font-size: 0.62em;
+  letter-spacing: 0.09em;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.race-state {
+  font-size: 0.66em;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.head-side {
+  display: flex;
+  align-items: baseline;
+  gap: 0.85em;
+  flex: none;
+}
+
+.feed {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  font-family: var(--font-mono);
+  font-size: 0.6em;
+  letter-spacing: 0.09em;
+  white-space: nowrap;
+  color: var(--good);
+}
+
+.feed-dot {
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.feed.offline { color: var(--bad); }
+.feed.sim { color: var(--warn); }
+.feed.searching { color: var(--ink-3); }
+
+.race-clock {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 1.05em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.race-clock[hidden] { display: none !important; }
+
+/* ---- countdown ------------------------------------------------------------ */
+
+.countdown {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  margin: 0 var(--pad) 0.5em;
+  padding: 0.34em 0.6em;
+  background: rgba(111, 178, 242, 0.1);
+  border-left: 2px solid var(--accent);
+}
+
+.countdown[hidden] { display: none !important; }
+
+.countdown-label {
+  font-family: var(--font-mono);
+  font-size: 0.64em;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+}
+
+.countdown strong {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 1.6em;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.countdown.go { background: rgba(111, 211, 159, 0.12); border-left-color: var(--good); }
+.countdown.go .countdown-label, .countdown.go strong { color: var(--good); }
+
+/* ---- column strip and rows ------------------------------------------------ */
+
+.board-columns {
+  display: grid;
+  grid-template-columns:
+    var(--w-pos) minmax(0, 1fr) var(--w-status)
+    var(--w-lap) var(--w-timer) var(--w-last) var(--w-best);
+  padding: 0 var(--pad) 0.32em;
+  border-bottom: 1px solid var(--hair-strong);
+  font-family: var(--font-mono);
+  font-size: 0.58em;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8d97a4;
+}
+
+.board-columns[hidden] { display: none !important; }
+
+.board-columns > * { padding-left: 0.72em; }
+.board-columns > :first-child { padding-left: 0; }
+.board-columns .num { text-align: right; }
+
+.pilot-list { display: flex; flex-direction: column; }
+
+.pilot {
+  display: grid;
+  grid-template-columns:
+    var(--w-pos) minmax(0, 1fr) var(--w-status)
+    var(--w-lap) var(--w-timer) var(--w-last) var(--w-best);
+  align-items: center;
+  padding: 0.46em var(--pad);
+  border-bottom: 1px solid var(--hair);
+}
+
+.pilot:last-child { border-bottom: none; }
+
+.pilot > * { padding-left: 0.72em; }
+.pilot > :first-child { padding-left: 0; }
+
+.pilot .pos {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 0.95em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+}
+
+.pilot.leader .pos { color: var(--accent); }
+
+.pilot .who {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  min-width: 0;
+}
+
+.pilot .name {
+  font-weight: 600;
+  font-size: 0.98em;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pilot:not(.leader) .name { color: var(--ink-2); }
+
+.pilot .channel {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 0.58em;
+  letter-spacing: 0.06em;
+  color: var(--channel, var(--ink-3));
+}
+
+.pilot .status {
+  font-family: var(--font-mono);
+  font-size: 0.6em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pilot .status.racing { color: var(--ink-2); }
+.pilot .status.finished { color: var(--good); }
+
+.cell { display: block; text-align: right; }
+
+/* The strip names the columns once, so row cells carry no labels. */
+.cell .label { display: none; }
+
+.cell .value-line {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.32em;
+}
+
+.cell .value {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 0.92em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--ink-2);
+}
+
+.cell.lap .value, .cell.timer .value, .cell.best .value { color: var(--ink); }
+.cell.last .value { color: var(--ink-2); }
+
+.pilot .pb-mark {
+  font-family: var(--font-mono);
+  font-size: 0.56em;
+  letter-spacing: 0.06em;
+  color: var(--good);
+}
+
+.overlay-root[data-show-pb="false"] .pilot .pb-mark { display: none; }
+
+/* ---- column toggles ------------------------------------------------------- */
+
+.overlay-root[data-show-positions="false"] { --w-pos: 0px; }
+.overlay-root[data-show-status="false"] { --w-status: 0px; }
+.overlay-root[data-show-lap="false"] { --w-lap: 0px; }
+.overlay-root[data-show-timer="false"] { --w-timer: 0px; }
+.overlay-root[data-show-last="false"] { --w-last: 0px; }
+.overlay-root[data-show-best="false"] { --w-best: 0px; }
+
+.overlay-root[data-show-positions="false"] .col-pos,
+.overlay-root[data-show-positions="false"] .pos,
+.overlay-root[data-show-status="false"] .col-status,
+.overlay-root[data-show-status="false"] .status,
+.overlay-root[data-show-lap="false"] .col-lap,
+.overlay-root[data-show-lap="false"] .cell.lap,
+.overlay-root[data-show-timer="false"] .col-timer,
+.overlay-root[data-show-timer="false"] .cell.timer,
+.overlay-root[data-show-last="false"] .col-last,
+.overlay-root[data-show-last="false"] .cell.last,
+.overlay-root[data-show-best="false"] .col-best,
+.overlay-root[data-show-best="false"] .cell.best {
+  /* Collapsed tracks keep the strip and the rows aligned, so the cell content
+     is hidden rather than removed. */
+  visibility: hidden;
+}
+
+.overlay-root[data-show-leader="false"] .pilot.leader .pos { color: var(--ink-3); }
+
+.overlay-root[data-highlight-leader="true"] .pilot.leader {
+  background: rgba(111, 178, 242, 0.07);
+}
+
+.overlay-root[data-show-leader="false"] .pilot.leader,
+.overlay-root[data-highlight-leader="false"] .pilot.leader {
+  background: none;
+}
+
+/* ---- empty state ---------------------------------------------------------- */
+
+.board-empty {
+  padding: 0.85em var(--pad);
+  font-size: 0.8em;
+  color: var(--ink-2);
+}
+
+.board-empty[hidden] { display: none !important; }
+
+/* ---- lap and personal-best feedback --------------------------------------- */
+
+.pilot.lap-flash .cell.lap .value { animation: lap-mark 0.9s ease-out both; }
+
+.pilot.pb-flash .cell.best .value { animation: pb-mark 1.6s ease-out both; }
+
+@keyframes lap-mark {
+  0% { color: var(--accent); }
+  100% { color: var(--ink); }
+}
+
+@keyframes pb-mark {
+  0% { color: var(--good); }
+  60% { color: var(--good); }
+  100% { color: var(--ink); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pilot.lap-flash .cell.lap .value,
+  .pilot.pb-flash .cell.best .value {
+    animation: none;
+  }
+  .pilot.lap-flash .cell.lap .value { color: var(--accent); }
+  .pilot.pb-flash .cell.best .value { color: var(--good); }
+}
+
+/* ---- card layout ----------------------------------------------------------
+   Without a shared column strip each tile needs its own labels, so the card
+   layout keeps the small label/value pairs. */
+
+.overlay-root[data-layout="cards"] .pilot-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 34em;
+  max-width: calc(100vw - 56px);
+}
+
+.overlay-root[data-layout="cards"] .pilot {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: baseline;
+  row-gap: 0.38em;
+  border-right: 1px solid var(--hair);
+}
+
+.overlay-root[data-layout="cards"] .pilot > * { padding-left: 0; }
+.overlay-root[data-layout="cards"] .pilot:nth-child(2n) { border-right: none; }
+
+.overlay-root[data-layout="cards"] .pilot .pos { grid-column: 1; grid-row: 1; }
+.overlay-root[data-layout="cards"] .pilot .who { grid-column: 2 / -1; grid-row: 1; }
+.overlay-root[data-layout="cards"] .pilot .status { grid-column: 1 / -1; grid-row: 2; }
+.overlay-root[data-layout="cards"] .pilot .cell.lap { grid-column: 1; grid-row: 3; }
+.overlay-root[data-layout="cards"] .pilot .cell.timer { grid-column: 2; grid-row: 3; }
+.overlay-root[data-layout="cards"] .pilot .cell.last { grid-column: 3; grid-row: 3; }
+.overlay-root[data-layout="cards"] .pilot .cell.best { grid-column: 4; grid-row: 3; }
+
+.overlay-root[data-layout="cards"] .pilot .cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.08em;
+  text-align: left;
+}
+
+.overlay-root[data-layout="cards"] .pilot .cell .label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.54em;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* The card layout always shows the labels it needs, so the collapsed-column
+   trick from the row layout does not apply here. */
+.overlay-root[data-layout="cards"][data-show-positions="false"] .pilot .pos,
+.overlay-root[data-layout="cards"][data-show-status="false"] .pilot .status,
+.overlay-root[data-layout="cards"][data-show-lap="false"] .cell.lap,
+.overlay-root[data-layout="cards"][data-show-timer="false"] .cell.timer,
+.overlay-root[data-layout="cards"][data-show-last="false"] .cell.last,
+.overlay-root[data-layout="cards"][data-show-best="false"] .cell.best {
+  display: none;
+}
+
+.overlay-root[data-layout="cards"][data-show-positions="false"] .pilot .who { grid-column: 1 / -1; }
+
+/* ---- narrow viewports ----------------------------------------------------- */
+
+@media (max-width: 640px) {
+  .overlay-root { inset: 14px; }
+  .board { --pad: 0.5em; min-width: min(25em, calc(100vw - 28px)); max-width: calc(100vw - 28px); }
+  .pilot .channel { display: none; }
+  .overlay-root[data-layout="cards"] .pilot-list { grid-template-columns: 1fr; width: min(22em, calc(100vw - 28px)); }
+}
+
+/* Narrow frames, such as the control panel preview: shrink the base size so the
+   full column set still fits instead of being clipped. */
+@media (max-width: 560px) {
+  .board { font-size: calc(13px * var(--scale)); }
+}
+
+@media (max-width: 430px) {
+  .board { font-size: calc(12px * var(--scale)); }
+}
+
+/* ---- fixed monochrome presets -------------------------------------------- */
+
+.overlay-root[data-theme="classic"],
+.overlay-root[data-theme="simple"] {
+  --ink: #fff;
+  --ink-2: #fff;
+  --ink-3: #fff;
+  --accent: #fff;
+  --good: #fff;
+  --warn: #fff;
+  --bad: #fff;
+  --panel: #000;
+  --hair: rgba(255, 255, 255, 0.28);
+  --hair-strong: #fff;
+}
+
+.overlay-root[data-theme="classic"] .board,
+.overlay-root[data-theme="simple"] .board,
+.overlay-root[data-theme="classic"] .connecting,
+.overlay-root[data-theme="simple"] .connecting {
+  color: #fff;
+}
+
+.overlay-root[data-theme="classic"] .board,
+.overlay-root[data-theme="simple"] .board {
+  border-color: #fff;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.overlay-root[data-theme="classic"] .board-columns {
+  color: #fff;
+}
+
+.overlay-root[data-theme="classic"] .pilot.leader,
+.overlay-root[data-theme="classic"] .pilot.lap-flash,
+.overlay-root[data-theme="classic"] .pilot.pb-flash,
+.overlay-root[data-theme="simple"] .pilot.leader,
+.overlay-root[data-theme="simple"] .pilot.lap-flash,
+.overlay-root[data-theme="simple"] .pilot.pb-flash {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.overlay-root[data-theme="classic"] .channel,
+.overlay-root[data-theme="simple"] .channel {
+  color: #fff !important;
+}
+
+.overlay-root[data-theme="classic"] .countdown,
+.overlay-root[data-theme="simple"] .countdown {
+  background: rgba(255, 255, 255, 0.1);
+  border-left-color: #fff;
+}
+
+.overlay-root[data-theme="classic"] .countdown-label,
+.overlay-root[data-theme="classic"] .countdown.go .countdown-label,
+.overlay-root[data-theme="classic"] .countdown.go strong,
+.overlay-root[data-theme="simple"] .countdown-label,
+.overlay-root[data-theme="simple"] .countdown.go .countdown-label,
+.overlay-root[data-theme="simple"] .countdown.go strong {
+  color: #fff;
+}
+
+.overlay-root[data-theme="simple"] .pilot-list {
+  width: 32em;
+}
+
+.overlay-root[data-theme="simple"] .pilot {
+  padding-top: 0.38em;
+  padding-bottom: 0.38em;
+}
+
+.overlay-root[data-theme="classic"] .cell .value {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.035em;
+  min-height: 1.15em;
+  font-size: 0.92em;
+  letter-spacing: 0;
+}
+
+.overlay-root[data-theme="classic"] .race-clock,
+.overlay-root[data-theme="classic"] #countdownValue {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.045em;
+}
+
+.seg-digit {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 0.66em;
+  height: 1.08em;
+  color: #fff;
+}
+
+.seg-bar {
+  position: absolute;
+  display: block;
+  background: currentColor;
+  opacity: 0.14;
+}
+
+.seg-bar.on { opacity: 1; }
+.seg-a, .seg-g, .seg-d { left: 0.12em; width: 0.42em; height: 0.075em; }
+.seg-a { top: 0.02em; }
+.seg-g { top: 0.5em; }
+.seg-d { bottom: 0.02em; }
+.seg-f, .seg-b, .seg-e, .seg-c { width: 0.075em; height: 0.42em; }
+.seg-f { left: 0.055em; top: 0.075em; }
+.seg-b { right: 0.055em; top: 0.075em; }
+.seg-e { left: 0.055em; bottom: 0.075em; }
+.seg-c { right: 0.055em; bottom: 0.075em; }
+
+.seg-glyph {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.seg-char {
+  display: inline-block;
+  color: #fff;
+  font: inherit;
+}
+
+.seg-colon { width: 0.24em; text-align: center; }
+.seg-dot { width: 0.2em; }
+.seg-slash { width: 0.36em; text-align: center; }
+.seg-dash { width: 0.42em; text-align: center; }
+
+@media (max-width: 640px) {
+  .overlay-root[data-theme="simple"] .pilot-list { width: min(22em, calc(100vw - 28px)); }
+}

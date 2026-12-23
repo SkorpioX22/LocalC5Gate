@@ -1,6 +1,60 @@
+![LocalC5Gate logo banner: a timing gate crossed by a signal trace](docs/localc5gate-banner.png)
+
+# LocalC5Gate
+
+Local FPV lap timing for up to eight pilots, with an OBS overlay and spoken lap
+calls. Connect one ESP32-C5 receiver over USB and run practice sessions or races
+on your Windows PC. LocalC5Gate is a fork of
+[Louis Hitchcock's FPVGateC5MK](https://github.com/LouisHitchcock/FPVGateC5MK).
+
+**[Download Windows installer](https://github.com/SkorpioX22/LocalC5Gate/releases/latest)** ·
+**[Flash receiver firmware](https://fpvgate.xyz/c5.html#flasher)** ·
+**[Desktop app guide](broadcast/README.md)**
+
+## Quick start
+
+1. **Install LocalC5Gate.** On Windows 10 or 11 (x64), download the `LocalC5Gate-Setup`
+   `.exe` from [Releases](https://github.com/SkorpioX22/LocalC5Gate/releases/latest).
+   Run it, then open **LocalC5Gate** from Start. Setup bundles the desktop app
+   and runtime. Turn on **Simulation mode** to try it without a receiver.
+2. **Flash and connect the C5.** If it is not already running C5MK multi-pilot
+   firmware, open the [FPVGate online flasher](https://fpvgate.xyz/c5.html#flasher)
+   in Chrome or Edge. Back up the flash, select your board and its
+   **Multi Pilot · UART / USB** image, then follow the flasher instructions.
+   See the table below for the NiceMCU. Fit a 5 GHz antenna, power-cycle the
+   board, and connect its native USB port with a data cable. Close the flasher,
+   RotorHazard, and other serial apps so LocalC5Gate can take the port.
+3. **Set up timing.** Click **Open control panel**, choose the receiver's
+   COM port if needed, and set pilot names and VTX channels. Start a practice
+   session and check deliberate gate passes before running a heat.
+4. **Add the overlay to OBS.** Copy the **Overlay URL** from LocalC5Gate into
+   an OBS **Browser** source on the same PC. Use your OBS canvas dimensions
+   (for example, 1920×1080). Pick **Classic** for a seven-segment timing tower
+   or **Simple** for two-column pilot cards. Both keep the OBS canvas transparent
+   outside the black panel. Capture the PC audio output in OBS to include the
+   calls and beeps in the stream.
+
+## Supported receivers
+
+LocalC5Gate talks to the native USB interface on a receiver running
+FPVGateC5MK multi-pilot firmware. The Windows installer does not flash the board.
+
+| Receiver | Firmware or compatibility |
+|---|---|
+| FPVGate C5MK AIO | Upstream `c5mkaio` image; XIAO ESP32-C5 on D6/D7 (UART1). |
+| Seeed Studio XIAO ESP32-C5 | Upstream `xiaoc5` image for DIY and early AIO wiring on D4/D5. |
+| Waveshare ESP32-C5-Zero | Upstream `c5zero` image; `c5zero1112` for the GPIO11/12 UART1 variant. |
+| NiceMCU C5 Mini | In use with LocalC5Gate over native USB. The upstream flasher has no dedicated NiceMCU profile. If you need to flash it, verify the correct image for your board revision and flash layout first. The Waveshare C5-MINI-KIT is a different board. |
+
+See the [upstream firmware releases](https://github.com/LouisHitchcock/FPVGateC5MK/releases)
+for board-specific downloads and upstream validation notes.
+
+<details>
+<summary><b>About the upstream FPVGate C5MK project</b></summary>
+
 <div align="center">
    
-# FPVGate C5MK
+## FPVGate C5MK
 
 **An 8-pilot FPV lap timer receiver on one ESP32-C5.**
 
@@ -30,6 +84,8 @@ receiver, or with the free browser lap timer. No RX5808 modules.
 
 </div>
 
+</details>
+
 ## Why C5MK
 
 C5MK uses the ESP32-C5's own 5 GHz Wi-Fi radio as a receiver. It hops between
@@ -53,7 +109,7 @@ so one small board does the job of a stack of RX5808 nodes.
 |---|---|---|
 | **[RotorHazard](https://github.com/RotorHazard/RotorHazard)** | USB | Eight native RH nodes. No node board, ESP32-S3, network or plugin. Sensor Tuning, frequency profiles and race management work as with RX5808 nodes. |
 | **[FPVGate](https://github.com/LouisHitchcock/FPVGate)** | UART | The receiver for FPVGate's multi-pilot mode, with over-the-air C5 updates from the gate. |
-| **[Browser lap timer](https://c5mk.fpvgate.xyz/timer/)** | USB | 1–4 pilots from a computer or Android phone, with spoken lap times, signal graphs and CSV export. |
+| **[Browser lap timer source](multipilot/web/timer/)** | USB | 1-8 pilots in this fork, with spoken lap times, signal graphs and CSV export. See [the local serving instructions](#updating). |
 | **Your own timer** | UART | A simple documented protocol and a portable C++ host library in [`host/`](host). |
 
 One firmware covers every option: there is no separate USB or UART build.
@@ -140,7 +196,7 @@ uploaded.
 | Tool | What it does |
 |---|---|
 | [**Live signals**](https://c5mk.fpvgate.xyz/) | Up to eight pilot channels, a live spectrum with peak hold, a waterfall and RSSI history |
-| [**Lap timer**](https://c5mk.fpvgate.xyz/timer/) | Practice or race with 1–4 pilots: noise-floor tracking, sensitivity presets, spoken lap times, CSV results |
+| [**Upstream lap timer**](https://c5mk.fpvgate.xyz/timer/) | Practice or race with noise-floor tracking, sensitivity presets, spoken lap times and CSV results. The hosted build follows upstream releases. |
 | [**VTX check**](https://c5mk.fpvgate.xyz/vtx/) | Find a transmitter's channel, check its centre frequency and compare its power with a saved reference (relative, not calibrated) |
 | **Advanced tools** | Receiver settings, console, CSV recording, raw I/Q captures and full-band sweeps of 5180–5917 MHz |
 
@@ -193,7 +249,7 @@ images are generated.
 
 </details>
 
-## Latest release
+## Upstream firmware release
 
 **C5MK 1.3.1** pairs with [FPVGate v1.9.1](https://github.com/LouisHitchcock/FPVGate/releases/tag/v1.9.1):
 

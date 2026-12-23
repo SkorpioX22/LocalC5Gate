@@ -1,4 +1,8 @@
 .dev/
 .pio/
+broadcast/node_modules/
+broadcast/data/
+broadcast/dist/
+broadcast/diagnostics/
 __pycache__/
 *.py[cod]
